@@ -25,6 +25,14 @@ public class InicioStepDefinitions {
         actor.attemptsTo(AbrirCiberEnvios.enElLogin());
     }
 
+    @Given("que {actor} ingresó a CiberEnvíos")
+    public void anaIngresoACiberEnvios(Actor actor) {
+        actor.attemptsTo(
+                AbrirCiberEnvios.enElLogin(),
+                IniciarSesion.conCredenciales("ana", "Cibertec123")
+        );
+    }
+
     @Then("debería ver el título {string}")
     public void deberiaVerElTitulo(String titulo) {
         theActorInTheSpotlight().attemptsTo(
@@ -62,6 +70,14 @@ public class InicioStepDefinitions {
                 Ensure.that(Login.estadoDetalle()).isEqualTo("En camino"),
                 Ensure.that(Login.codigoDetalle()).isEqualTo("ENV-204518"),
                 Ensure.that(Login.mapaVisible()).isTrue()
+        );
+    }
+    @When("registra un envío con los siguientes datos")
+    public void registraUnEnvioConLosSiguientesDatos(
+            io.cucumber.datatable.DataTable tabla) {
+
+        OnStage.theActorInTheSpotlight().attemptsTo(
+                RegistrarEnvio.conDatos(tabla.asMap(String.class, String.class))
         );
     }
     @When("Ana registra un envío a Cusco")
@@ -130,6 +146,44 @@ public class InicioStepDefinitions {
     public void elEstadoDelEnvioDeberiaSer(String estado) {
         OnStage.theActorInTheSpotlight().attemptsTo(
                 Ensure.that(Login.estadoDetalle()).isEqualTo(estado)
+        );
+    }
+    @Then("debería recibir una constancia por {string}")
+    public void deberiaRecibirUnaConstancia(String monto) {
+        OnStage.theActorInTheSpotlight().attemptsTo(
+                Ensure.that(Login.comprobante()).isEqualTo("Envío registrado"),
+                Ensure.that(Login.montoConstancia()).isEqualTo(monto)
+        );
+    }
+
+    @When("rastrea el envío con el código recibido")
+    public void rastreaElEnvioConElCodigoRecibido() {
+        OnStage.theActorInTheSpotlight().attemptsTo(
+                RastrearUltimoEnvio.ahora()
+        );
+    }
+
+    @Then("el envío debería estar {string}")
+    public void elEnvioDeberiaEstar(String estado) {
+        OnStage.theActorInTheSpotlight().attemptsTo(
+                Ensure.that(Login.estadoDetalle()).isEqualTo(estado)
+        );
+    }
+
+    @Then("el detalle debería mostrar el código de la constancia")
+    public void elDetalleDeberiaMostrarElCodigo() {
+        Actor ana = OnStage.theActorInTheSpotlight();
+
+        ana.attemptsTo(
+                Ensure.that(Login.codigoDetalle())
+                        .isEqualTo(ana.recall("codigoEnvio"))
+        );
+    }
+
+    @Then("debería ver el mapa de la ruta")
+    public void deberiaVerElMapaDeLaRuta() {
+        OnStage.theActorInTheSpotlight().attemptsTo(
+                Ensure.that(Login.mapaVisible()).isTrue()
         );
     }
 
